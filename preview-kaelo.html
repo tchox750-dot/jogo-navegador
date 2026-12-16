@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste do Kaelo — Fire Warrior</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151d;color:#eef2f7;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}
+main{width:min(960px,94vw)}h1{font-size:clamp(22px,4vw,34px);margin:0 0 8px}.sub{color:#aeb9c8;margin:0 0 18px}
+.stage{height:min(58vh,480px);min-height:300px;position:relative;overflow:hidden;border:1px solid #3a4657;border-radius:18px;background:linear-gradient(#263d56 0%,#50677b 65%,#354333 65%,#202b24 100%)}
+.sun{position:absolute;width:72px;height:72px;border-radius:50%;background:#ffd58a;right:12%;top:12%;box-shadow:0 0 55px #ffd58a66}
+.floor{position:absolute;left:0;right:0;bottom:0;height:24%;background:repeating-linear-gradient(90deg,#354a34 0 45px,#3d553b 45px 90px);border-top:5px solid #78875b}
+#hero{position:absolute;bottom:calc(24% - 2px);left:50%;height:66%;max-width:42%;object-fit:contain;transform:translateX(-50%);image-rendering:auto;filter:drop-shadow(0 8px 5px #0008)}
+.panel{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}.panel button{background:#253449;color:#fff;border:1px solid #50627a;border-radius:10px;padding:10px 16px;font-weight:650;cursor:pointer}.panel button.active{background:#d97732;border-color:#ffb36b}.hint{color:#b6c2d1;font-size:14px;margin-top:12px}.status{margin-left:auto;color:#ffd39c;font-weight:700}
+</style>
+</head>
+<body><main>
+<h1>Kaelo — teste de animações</h1><p class="sub">Fire Warrior · 8 quadros por animação</p>
+<section class="stage" id="stage"><div class="sun"></div><div class="floor"></div><img id="hero" alt="Kaelo Fire Warrior"></section>
+<div class="panel">
+<button data-state="Idle" class="active">Parado (Idle)</button>
+<button data-state="Walk">Andar (Walk)</button>
+<button data-state="Sprint">Correr (Sprint)</button>
+<span class="status" id="status">Idle</span>
+</div>
+<p class="hint">Use ← → ou A/D para andar. Segure Shift para correr. Sem teclas, Kaelo volta à animação Idle. Também pode usar os botões acima.</p>
+</main>
+<script>
+const base='https://raw.githubusercontent.com/tchox750-dot/Jogo-de-navegador-testes./main/';
+const frames={Idle:Array.from({length:8},(_,i)=>'Fire_Warrior_Idle_frame_'+String(i+1).padStart(3,'0')+'.png'),Walk:Array.from({length:8},(_,i)=>'Fire_Warrior_Walk_frame_'+String(i+1).padStart(3,'0')+'.png'),Sprint:Array.from({length:8},(_,i)=>'Fire_Warrior_Sprint_frame_'+String(i+1).padStart(3,'0')+'.png')};
+const hero=document.getElementById('hero'),stage=document.getElementById('stage'),status=document.getElementById('status');
+let state='Idle',frame=0,x=50,keys={};
+function setState(next){if(state!==next){state=next;frame=0;document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.state===state));status.textContent=state;}}
+function draw(){hero.src=base+frames[state][frame];frame=(frame+1)%8;}
+Object.keys(frames).forEach(s=>frames[s].forEach(f=>{const im=new Image();im.src=base+f;}));
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setState(b.dataset.state)));
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function update(){const left=keys.arrowleft||keys.a,right=keys.arrowright||keys.d,moving=left||right;
+if(moving){x=Math.max(8,Math.min(92,x+(right?1:-1)*(keys.shift?0.9:0.45)));setState(keys.shift?'Sprint':'Walk');}
+else if(!['Idle'].includes(state))setState('Idle');
+hero.style.left=x+'%';hero.style.transform=(left?'translateX(-50%) scaleX(-1)':'translateX(-50%) scaleX(1)');
+}
+draw();setInterval(()=>{draw();update();},state==='Sprint'?90:140);
+setInterval(update,30);
+</script></body></html>
